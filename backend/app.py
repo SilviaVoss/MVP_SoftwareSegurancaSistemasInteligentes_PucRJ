@@ -1,0 +1,89 @@
+"""Ponto de entrada do back-end (API REST em Flask + documentação Swagger).
+
+O back-end é SÓ a API: o front-end (pasta frontend/) roda separado e chama
+esta API pelo endereço http://127.0.0.1:5000/api/...
+
+Como rodar (a partir da pasta backend/, com o venv ativado):
+    python app.py
+Depois abra no navegador:
+    http://127.0.0.1:5000                  -> redireciona para o Swagger
+    http://127.0.0.1:5000/openapi/swagger  -> documentação da API
+"""
+import os
+
+from flask import redirect
+from flask_cors import CORS
+from flask_openapi3 import Info, OpenAPI, Tag
+
+from schemas.saude import SaudeResposta
+
+# Informações que aparecem no topo da página do Swagger
+INFO = Info(
+    title="Conversor de Preços API",
+    version="1.0.0",
+    description="Lê o preço de uma etiqueta por foto (ML) e converte para outra moeda.",
+)
+
+# Tags agrupam as rotas no Swagger (cada grupo vira uma "seção" na tela)
+TAG_SAUDE = Tag(name="Saúde", description="Verifica se a API está no ar")
+
+# Origens (endereços) do front-end que podem chamar esta API.
+# Por padrão, o Live Server do VS Code (porta 5500).
+# Para trocar, defina CORS_ORIGENS no arquivo .env, separando por vírgula.
+ORIGENS_PADRAO = "http://127.0.0.1:5500,http://localhost:5500"
+
+
+def create_app():
+    """Fábrica da aplicação (app factory).
+
+    Em vez de criar o app "solto" no arquivo, criamos dentro de uma função.
+    Vantagem: cada teste do PyTest pode chamar create_app() e ganhar um app
+    novinho (no futuro, com um banco temporário), sem um teste afetar o outro.
+    """
+    # OpenAPI é um Flask "turbinado": funciona igual ao Flask, mas também
+    # gera a documentação OpenAPI e a tela do Swagger a partir das rotas.
+    app = OpenAPI(__name__, info=INFO)
+
+    # CORS (Cross-Origin Resource Sharing):
+    # front (ex.: porta 5500) e API (porta 5000) são "origens" diferentes, e o
+    # navegador bloqueia por padrão uma origem chamando a outra.
+    # Aqui liberamos SÓ as origens do nosso front, e só nas rotas /api/...
+    # (liberar "*" = qualquer site poderia chamar a API: ponto de segurança).
+    origens = os.getenv("CORS_ORIGENS", ORIGENS_PADRAO).split(",")
+    CORS(app, resources={r"/api/*": {"origins": origens}})
+
+    # A raiz não tem página própria: manda direto para a documentação.
+    # doc_ui=False: esta rota não aparece no Swagger.
+    @app.get("/", doc_ui=False)
+    def raiz():
+        """Redireciona para o Swagger."""
+        return redirect("/openapi/swagger")
+
+    # tags: em qual seção do Swagger a rota aparece.
+    # responses: o formato da resposta para cada código HTTP (200 = sucesso).
+    #   O Swagger usa o schema SaudeResposta para mostrar o exemplo de JSON.
+    @app.get("/api/saude", tags=[TAG_SAUDE],
+             responses={200: SaudeResposta})
+    def saude():
+        """Verifica se a API está no ar.
+
+        (No Swagger, a 1ª linha da docstring vira o título da rota.)
+        """
+        # model_dump() transforma o objeto Pydantic em dicionário;
+        # o Flask converte o dicionário em JSON automaticamente.
+        resposta = SaudeResposta(status="ok", documentacao="/openapi/swagger")
+        return resposta.model_dump()
+
+    # (Nos próximos passos, os APIBlueprints de leitura, câmbio e
+    #  compras serão registrados aqui.)
+
+    return app
+
+
+# Este bloco só roda quando executamos "python app.py" diretamente
+# (não roda quando o PyTest importa o arquivo).
+if __name__ == "__main__":
+    app = create_app()
+    # debug=True: recarrega sozinho ao salvar o código e mostra erros detalhados.
+    # Só para desenvolvimento! Em produção, debug fica desligado (segurança).
+    app.run(debug=True)
