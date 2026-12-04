@@ -11,11 +11,21 @@ Depois abra no navegador:
 """
 import os
 
+from dotenv import load_dotenv
 from flask import redirect
 from flask_cors import CORS
 from flask_openapi3 import Info, OpenAPI, Tag
 
+from db.conexao import criar_tabelas
 from schemas.saude import SaudeResposta
+
+# Pasta backend/ (onde está este arquivo). Base para os caminhos relativos.
+PASTA_BACKEND = os.path.dirname(os.path.abspath(__file__))
+
+# Carrega as variáveis do arquivo backend/.env para o os.environ.
+# Se o .env não existir, não dá erro: valem os valores padrão do código.
+# (O .env fica fora do GitHub: é onde moram configurações e segredos.)
+load_dotenv(os.path.join(PASTA_BACKEND, ".env"))
 
 # Informações que aparecem no topo da página do Swagger
 INFO = Info(
@@ -33,16 +43,36 @@ TAG_SAUDE = Tag(name="Saúde", description="Verifica se a API está no ar")
 ORIGENS_PADRAO = "http://127.0.0.1:5500,http://localhost:5500"
 
 
-def create_app():
+def caminho_banco_padrao():
+    """Caminho do banco definido no .env (DATABASE_PATH), ou o padrão.
+
+    Um caminho relativo (ex.: database/conversor.db) é considerado a partir
+    da pasta backend/, não da pasta onde o terminal está aberto.
+    """
+    caminho = os.getenv("DATABASE_PATH", "database/conversor.db")
+    return os.path.join(PASTA_BACKEND, caminho)
+
+
+def create_app(caminho_banco=None):
     """Fábrica da aplicação (app factory).
 
     Em vez de criar o app "solto" no arquivo, criamos dentro de uma função.
     Vantagem: cada teste do PyTest pode chamar create_app() e ganhar um app
-    novinho (no futuro, com um banco temporário), sem um teste afetar o outro.
+    novinho, sem um teste afetar o outro.
+
+    caminho_banco: opcional. Os testes passam um banco temporário;
+    sem ele, o app usa o banco do .env (ou database/conversor.db).
     """
     # OpenAPI é um Flask "turbinado": funciona igual ao Flask, mas também
     # gera a documentação OpenAPI e a tela do Swagger a partir das rotas.
     app = OpenAPI(__name__, info=INFO)
+
+    # app.config é um dicionário de configurações do Flask.
+    # Guardamos o caminho do banco aqui para as rotas saberem qual usar.
+    app.config["CAMINHO_BANCO"] = caminho_banco or caminho_banco_padrao()
+
+    # Cria as tabelas na inicialização (se já existirem, nada muda).
+    criar_tabelas(app.config["CAMINHO_BANCO"])
 
     # CORS (Cross-Origin Resource Sharing):
     # front (ex.: porta 5500) e API (porta 5000) são "origens" diferentes, e o
