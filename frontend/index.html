@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Faz a página usar a largura real do celular (essencial para ser responsiva) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Preços</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+  <!-- ===================== CABEÇALHO: escolha das moedas ===================== -->
+  <header class="cabecalho">
+    <h1 class="cabecalho__titulo">Conversor de Preços</h1>
+
+    <div class="moedas">
+      <label class="moedas__campo">
+        <span>Preço em</span>
+        <select id="moeda-origem"></select>
+      </label>
+
+      <!-- Inverte as moedas (ex.: MXN→BRL vira BRL→MXN) -->
+      <button type="button" id="botao-inverter" class="botao-icone"
+              aria-label="Inverter moedas">⇄</button>
+
+      <label class="moedas__campo">
+        <span>Converter para</span>
+        <select id="moeda-destino"></select>
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ===================== BLOCO 1: câmera ===================== -->
+    <section class="cartao cartao--camera" aria-labelledby="titulo-camera">
+      <h2 id="titulo-camera"><span class="passo">1</span> Fotografe o preço</h2>
+
+      <div class="camera">
+        <!-- Imagem ao vivo da webcam -->
+        <video id="video" autoplay playsinline muted></video>
+        <!-- Foto congelada depois da captura (fica escondida até capturar) -->
+        <img id="foto-capturada" alt="Foto capturada da etiqueta" hidden>
+        <!-- Moldura que orienta onde enquadrar o preço -->
+        <div class="camera__moldura" aria-hidden="true"></div>
+        <p id="camera-aviso" class="camera__aviso" hidden></p>
+      </div>
+
+      <div class="acoes">
+        <button type="button" id="botao-capturar" class="botao botao--principal">
+          Capturar preço
+        </button>
+        <!-- Plano B: enviar uma foto. No celular, "capture" abre a câmera nativa -->
+        <label class="botao botao--secundario">
+          Enviar foto
+          <input type="file" id="arquivo-foto" accept="image/png, image/jpeg"
+                 capture="environment" hidden>
+        </label>
+      </div>
+      <p class="dica">Enquadre só os números dentro da moldura.</p>
+    </section>
+
+    <!-- ===================== BLOCO 2: conferência do valor ===================== -->
+    <section class="cartao" aria-labelledby="titulo-valor">
+      <h2 id="titulo-valor"><span class="passo">2</span> Confira o valor</h2>
+
+      <form id="form-item" class="formulario" novalidate>
+        <label class="campo">
+          <span>Valor lido <small>(corrija se precisar)</small></span>
+          <!-- inputmode="decimal" abre o teclado numérico no celular -->
+          <input type="text" id="valor-lido" inputmode="decimal"
+                 placeholder="0,00" autocomplete="off" required>
+        </label>
+
+        <!-- Resultado da conversão: "aria-live" faz leitores de tela anunciarem a mudança -->
+        <div class="conversao" aria-live="polite">
+          <span class="conversao__rotulo">Valor convertido</span>
+          <strong id="valor-convertido" class="conversao__valor">—</strong>
+          <span id="info-cotacao" class="conversao__cotacao"></span>
+        </div>
+
+        <div class="formulario__linha">
+          <label class="campo campo--largo">
+            <span>Produto <small>(opcional)</small></span>
+            <input type="text" id="descricao" maxlength="60" placeholder="Ex.: Arroz">
+          </label>
+          <label class="campo campo--estreito">
+            <span>Qtd.</span>
+            <input type="number" id="quantidade" min="1" max="99" value="1" inputmode="numeric">
+          </label>
+        </div>
+
+        <button type="submit" id="botao-adicionar" class="botao botao--principal">
+          Adicionar à compra
+        </button>
+      </form>
+    </section>
+
+    <!-- ===================== BLOCO 3: carrinho ===================== -->
+    <section class="cartao" aria-labelledby="titulo-compra">
+      <h2 id="titulo-compra"><span class="passo">3</span> Sua compra</h2>
+
+      <ul id="lista-itens" class="lista-itens"></ul>
+      <p id="carrinho-vazio" class="dica">Nenhum produto adicionado ainda.</p>
+
+      <div class="totais">
+        <div class="totais__linha">
+          <span>Total</span>
+          <strong id="total-origem">—</strong>
+        </div>
+        <div class="totais__linha totais__linha--destaque">
+          <span>Total convertido</span>
+          <strong id="total-destino">—</strong>
+        </div>
+      </div>
+
+      <button type="button" id="botao-nova-compra" class="botao botao--secundario">
+        Nova compra
+      </button>
+    </section>
+  </main>
+
+  <!-- Mensagens rápidas (ex.: "Item adicionado") -->
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <!-- "defer": os scripts rodam depois que o HTML terminou de carregar.
+       A ordem importa: app.js usa funções dos outros três. -->
+  <script src="js/api.js" defer></script>
+  <script src="js/camera.js" defer></script>
+  <script src="js/carrinho.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
