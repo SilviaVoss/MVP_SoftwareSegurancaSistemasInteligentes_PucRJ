@@ -12,11 +12,13 @@ Depois abra no navegador:
 import os
 
 from dotenv import load_dotenv
-from flask import redirect
+from flask import jsonify, make_response, redirect
 from flask_cors import CORS
 from flask_openapi3 import Info, OpenAPI, Tag
 
 from db.conexao import criar_tabelas
+from routes.cambio import bp as bp_cambio
+from schemas.erro import ErroResposta
 from schemas.saude import SaudeResposta
 
 # Pasta backend/ (onde está este arquivo). Base para os caminhos relativos.
@@ -43,6 +45,24 @@ TAG_SAUDE = Tag(name="Saúde", description="Verifica se a API está no ar")
 ORIGENS_PADRAO = "http://127.0.0.1:5500,http://localhost:5500"
 
 
+def erro_de_validacao(erro):
+    """Converte erros de validação do Pydantic para o formato do contrato.
+
+    Quando um parâmetro falta ou vem no tipo errado (ex.: /api/cotacao sem
+    "para"), o flask-openapi3 chama esta função. Por padrão ele responderia
+    422 com uma lista em inglês; o contrato pede 400 {"erro": "..."}.
+    """
+    # erro.errors(): lista de problemas; pegamos o primeiro.
+    # "loc" diz onde está o problema, ex.: ("para",) -> campo "para".
+    problema = erro.errors()[0]
+    campo = ".".join(str(parte) for parte in problema["loc"])
+    if problema["type"] == "missing":
+        mensagem = f"Campo obrigatório ausente: {campo}."
+    else:
+        mensagem = f"Valor inválido no campo: {campo}."
+    return make_response(jsonify({"erro": mensagem}), 400)
+
+
 def caminho_banco_padrao():
     """Caminho do banco definido no .env (DATABASE_PATH), ou o padrão.
 
@@ -65,7 +85,12 @@ def create_app(caminho_banco=None):
     """
     # OpenAPI é um Flask "turbinado": funciona igual ao Flask, mas também
     # gera a documentação OpenAPI e a tela do Swagger a partir das rotas.
-    app = OpenAPI(__name__, info=INFO)
+    # validation_error_*: erros de validação saem como 400 {"erro": "..."}
+    # (formato do contrato), e o Swagger documenta esse formato.
+    app = OpenAPI(__name__, info=INFO,
+                  validation_error_status=400,
+                  validation_error_model=ErroResposta,
+                  validation_error_callback=erro_de_validacao)
 
     # app.config é um dicionário de configurações do Flask.
     # Guardamos o caminho do banco aqui para as rotas saberem qual usar.
@@ -104,8 +129,10 @@ def create_app(caminho_banco=None):
         resposta = SaudeResposta(status="ok", documentacao="/openapi/swagger")
         return resposta.model_dump()
 
-    # (Nos próximos passos, os APIBlueprints de leitura, câmbio e
-    #  compras serão registrados aqui.)
+    # Registra os grupos de rotas (APIBlueprints).
+    # register_api (e não register_blueprint): assim as rotas entram no Swagger.
+    app.register_api(bp_cambio)
+    # (Nos próximos passos: leitura e compras.)
 
     return app
 
