@@ -18,6 +18,7 @@ from flask_openapi3 import Info, OpenAPI, Tag
 
 from db.conexao import criar_tabelas
 from routes.cambio import bp as bp_cambio
+from routes.compras import bp as bp_compras
 from schemas.erro import ErroResposta
 from schemas.saude import SaudeResposta
 
@@ -129,10 +130,29 @@ def create_app(caminho_banco=None):
         resposta = SaudeResposta(status="ok", documentacao="/openapi/swagger")
         return resposta.model_dump()
 
+    # Tratadores globais de erro: garantem o formato {"erro": "..."} do contrato
+    # também nos erros que o próprio Flask gera (em vez da página HTML padrão).
+    @app.errorhandler(404)
+    def nao_encontrado(_erro):
+        # Ex.: rota inexistente, ou /api/compras/abc (o id precisa ser número)
+        return {"erro": "Recurso não encontrado."}, 404
+
+    @app.errorhandler(405)
+    def metodo_nao_permitido(_erro):
+        # Ex.: PUT /api/compras/1 (essa rota só aceita GET)
+        return {"erro": "Método não permitido nesta rota."}, 405
+
+    @app.errorhandler(500)
+    def erro_interno(_erro):
+        # Mensagem genérica de propósito: detalhes do erro (arquivos, linhas,
+        # SQL) não devem chegar ao usuário. Isso é um ponto de segurança.
+        return {"erro": "Erro interno no servidor."}, 500
+
     # Registra os grupos de rotas (APIBlueprints).
     # register_api (e não register_blueprint): assim as rotas entram no Swagger.
     app.register_api(bp_cambio)
-    # (Nos próximos passos: leitura e compras.)
+    app.register_api(bp_compras)
+    # (Próximo passo: leitura.)
 
     return app
 
