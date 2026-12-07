@@ -1,0 +1,439 @@
+/* =====================================================================
+   Conversor de Preços — estilos
+   Abordagem "mobile first": os estilos base são para celular;
+   a media query no final ajusta o layout para telas grandes.
+   Nomes de classes no padrão BEM: bloco__elemento--variacao
+   ===================================================================== */
+
+/* ---------- 1. Variáveis (cores, espaçamentos, raios) ----------
+   Definidas uma vez e reutilizadas em todo o arquivo:
+   para mudar a cor principal, muda-se só aqui. */
+:root {
+  --cor-principal: #0f766e;        /* verde-azulado */
+  --cor-principal-escura: #115e59;
+  --cor-destaque: #f59e0b;         /* âmbar, lembra etiqueta de preço */
+  --cor-fundo: #f4f6f8;
+  --cor-cartao: #ffffff;
+  --cor-texto: #1f2933;
+  --cor-texto-suave: #61707f;
+  --cor-borda: #d9e0e6;
+  --cor-erro: #b42318;
+
+  --espaco: 1rem;                  /* 16px: unidade base de espaçamento */
+  --raio: 12px;
+  --sombra: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --altura-toque: 48px;            /* tamanho mínimo confortável para o dedo */
+}
+
+/* ---------- 2. Base ---------- */
+
+/* box-sizing: a largura de um elemento passa a incluir borda e padding
+   (evita elementos "estourando" a tela no celular) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+h1, h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Campos e botões herdam a fonte da página (por padrão, não herdam) */
+button, input, select {
+  font: inherit;
+}
+
+/* ---------- 3. Cabeçalho e seleção de moedas ---------- */
+.cabecalho {
+  background: var(--cor-principal);
+  color: #fff;
+  padding: var(--espaco);
+}
+
+.cabecalho__titulo {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Grid de 3 colunas: [moeda origem] [botão ⇄] [moeda destino] */
+.moedas {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.moedas__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  opacity: 0.95;
+}
+
+.moedas select {
+  width: 100%;
+  min-height: var(--altura-toque);
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.botao-icone {
+  width: var(--altura-toque);
+  height: var(--altura-toque);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.botao-icone:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- 4. Layout principal e cartões ----------
+   No celular: uma coluna, um cartão embaixo do outro. */
+.layout {
+  display: grid;
+  /* minmax(0, 1fr): a coluna nunca fica mais larga que a tela,
+     mesmo que algum conteúdo "queira" ser maior */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco);
+  padding: var(--espaco);
+  max-width: 1100px;
+  margin: 0 auto;              /* centraliza em telas grandes */
+}
+
+.cartao {
+  background: var(--cor-cartao);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: var(--espaco);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cartao h2 {
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Bolinha com o número do passo (1, 2, 3) */
+.passo {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--cor-principal);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+/* ---------- 5. Câmera e moldura ---------- */
+.camera {
+  position: relative;          /* referência para posicionar a moldura por cima */
+  aspect-ratio: 4 / 3;         /* mantém a proporção em qualquer largura */
+  background: #111827;
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+/* Vídeo e foto ocupam a área toda, cortando o excesso sem distorcer */
+.camera video,
+.camera img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* A moldura fica centralizada por cima do vídeo.
+   O box-shadow gigante escurece tudo FORA dela, destacando a área do preço. */
+.camera__moldura {
+  position: absolute;
+  inset: 30% 15%;              /* distância das bordas: cima/baixo 30%, lados 15% */
+  border: 3px solid var(--cor-destaque);
+  border-radius: 8px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+  pointer-events: none;        /* não bloqueia cliques no que está embaixo */
+}
+
+.camera__aviso {
+  position: absolute;
+  inset: auto 0 0 0;           /* gruda na parte de baixo */
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- 6. Botões ---------- */
+.acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--altura-toque);
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s;
+}
+
+.botao--principal {
+  border: 0;
+  background: var(--cor-principal);
+  color: #fff;
+}
+
+.botao--principal:hover {
+  background: var(--cor-principal-escura);
+}
+
+.botao--secundario {
+  border: 1px solid var(--cor-principal);
+  background: transparent;
+  color: var(--cor-principal);
+}
+
+.botao--secundario:hover {
+  background: rgba(15, 118, 110, 0.08);
+}
+
+.botao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Contorno visível ao navegar pelo teclado (Tab): acessibilidade */
+.botao:focus-visible,
+.botao-icone:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+/* ---------- 7. Formulário ---------- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.formulario__linha {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+}
+
+.campo--largo   { flex: 1; }   /* ocupa o espaço que sobrar */
+.campo--estreito { width: 5rem; }
+
+.campo input {
+  width: 100%;                 /* campos acompanham a largura do cartão */
+  min-width: 0;
+  min-height: var(--altura-toque);
+  padding: 0 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  color: var(--cor-texto);
+  background: #fff;
+}
+
+/* O valor lido aparece grande: é a informação principal da tela */
+#valor-lido {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.campo input[aria-invalid="true"] {
+  border-color: var(--cor-erro);
+}
+
+/* Caixa do valor convertido */
+.conversao {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 4px solid var(--cor-destaque);
+}
+
+.conversao__rotulo,
+.conversao__cotacao {
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+.conversao__valor {
+  font-size: 1.75rem;
+}
+
+/* ---------- 8. Carrinho ---------- */
+.lista-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada item: [descrição e detalhes] [valor] [botão remover] */
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.item__nome {
+  font-weight: 600;
+}
+
+.item__detalhe {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+.item__valor {
+  text-align: right;
+  font-weight: 600;
+}
+
+.item__remover {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-erro);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.item__remover:hover {
+  background: rgba(180, 35, 24, 0.08);
+}
+
+.totais {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.totais__linha {
+  display: flex;
+  justify-content: space-between;
+}
+
+.totais__linha--destaque {
+  font-size: 1.25rem;
+  color: var(--cor-principal);
+}
+
+/* ---------- 9. Textos auxiliares e aviso flutuante ---------- */
+.dica {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Aviso rápido no rodapé ("Item adicionado!"), estilo "toast" */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  background: var(--cor-texto);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+.aviso--erro {
+  background: var(--cor-erro);
+}
+
+/* O atributo hidden sempre esconde, mesmo com display definido acima */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- 10. Telas grandes (a partir de 900px) ----------
+   Duas colunas: a câmera à esquerda ocupando as duas linhas;
+   conferência e carrinho empilhados à direita. */
+@media (min-width: 900px) {
+  .cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--espaco) 2rem;
+  }
+
+  .cabecalho__titulo {
+    margin-bottom: 0;
+  }
+
+  .moedas {
+    min-width: 420px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    padding: 1.5rem 2rem;
+  }
+
+  .cartao--camera {
+    grid-row: span 2;          /* ocupa as duas linhas da coluna da esquerda */
+  }
+}
+
+/* Respeita quem pediu menos animação nas configurações do sistema */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
