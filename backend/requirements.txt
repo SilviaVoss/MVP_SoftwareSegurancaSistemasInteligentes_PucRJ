@@ -1,7 +1,7 @@
 flask            # framework web da API REST
 flask-openapi3[swagger]  # documentação OpenAPI + tela do Swagger (e validação com Pydantic)
 flask-cors       # libera o front-end (outra origem) para chamar a API
-scikit-learn     # carregar e usar o modelo treinado
+scikit-learn==1.6.1  # carregar e usar o modelo treinado
 numpy            # manipulação de arrays (pixels das imagens)
 opencv-python-headless  # processamento de imagem (segmentação dos dígitos)
 requests         # chamar a API externa de cotação
