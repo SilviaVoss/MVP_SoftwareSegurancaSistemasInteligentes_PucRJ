@@ -4,6 +4,7 @@ flask-cors       # libera o front-end (outra origem) para chamar a API
 scikit-learn==1.6.1  # carregar e usar o modelo treinado
 numpy            # manipulação de arrays (pixels das imagens)
 opencv-python-headless  # processamento de imagem (segmentação dos dígitos)
+pillow           # redimensionar e centralizar cada dígito no formato TMNIST (como na validação do modelo)
 requests         # chamar a API externa de cotação
 python-dotenv    # ler as variáveis do arquivo .env
 pytest           # testes automatizados
