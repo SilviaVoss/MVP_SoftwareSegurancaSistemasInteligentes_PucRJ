@@ -19,6 +19,8 @@ from flask_openapi3 import Info, OpenAPI, Tag
 from db.conexao import criar_tabelas
 from routes.cambio import bp as bp_cambio
 from routes.compras import bp as bp_compras
+from routes.leitura import TAMANHO_MAXIMO
+from routes.leitura import bp as bp_leitura
 from schemas.erro import ErroResposta
 from schemas.saude import SaudeResposta
 from services.classificador import carregar_modelo
@@ -105,6 +107,10 @@ def create_app(caminho_banco=None):
     # Fica guardado no app.config para a rota de leitura usar.
     app.config["MODELO"] = carregar_modelo()
 
+    # Tamanho máximo de uma requisição (a foto da leitura): 5 MB.
+    # Acima disso, o Flask recusa SEM ler o arquivo todo -> erro 413 (abaixo).
+    app.config["MAX_CONTENT_LENGTH"] = TAMANHO_MAXIMO
+
     # CORS (Cross-Origin Resource Sharing):
     # front (ex.: porta 5500) e API (porta 5000) são "origens" diferentes, e o
     # navegador bloqueia por padrão uma origem chamando a outra.
@@ -147,6 +153,11 @@ def create_app(caminho_banco=None):
         # Ex.: PUT /api/compras/1 (essa rota só aceita GET)
         return {"erro": "Método não permitido nesta rota."}, 405
 
+    @app.errorhandler(413)
+    def arquivo_grande_demais(_erro):
+        # 413 Payload Too Large: requisição acima do MAX_CONTENT_LENGTH
+        return {"erro": "Imagem muito grande. O limite é 5 MB."}, 413
+
     @app.errorhandler(500)
     def erro_interno(_erro):
         # Mensagem genérica de propósito: detalhes do erro (arquivos, linhas,
@@ -157,7 +168,7 @@ def create_app(caminho_banco=None):
     # register_api (e não register_blueprint): assim as rotas entram no Swagger.
     app.register_api(bp_cambio)
     app.register_api(bp_compras)
-    # (Próximo passo: leitura.)
+    app.register_api(bp_leitura)
 
     return app
 
