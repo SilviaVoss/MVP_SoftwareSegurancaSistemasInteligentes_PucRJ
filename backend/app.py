@@ -21,6 +21,7 @@ from routes.cambio import bp as bp_cambio
 from routes.compras import bp as bp_compras
 from schemas.erro import ErroResposta
 from schemas.saude import SaudeResposta
+from services.classificador import carregar_modelo
 
 # Pasta backend/ (onde está este arquivo). Base para os caminhos relativos.
 PASTA_BACKEND = os.path.dirname(os.path.abspath(__file__))
@@ -99,6 +100,10 @@ def create_app(caminho_banco=None):
 
     # Cria as tabelas na inicialização (se já existirem, nada muda).
     criar_tabelas(app.config["CAMINHO_BANCO"])
+
+    # Carrega o modelo de ML UMA vez, ao iniciar (não a cada foto: são ~20 MB).
+    # Fica guardado no app.config para a rota de leitura usar.
+    app.config["MODELO"] = carregar_modelo()
 
     # CORS (Cross-Origin Resource Sharing):
     # front (ex.: porta 5500) e API (porta 5000) são "origens" diferentes, e o

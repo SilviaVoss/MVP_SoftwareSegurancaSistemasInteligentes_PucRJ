@@ -2,7 +2,7 @@
 
 Pipeline (este arquivo cuida das etapas 1 a 3):
     1. foto -> tons de cinza -> binarização (Otsu invertida) -> contornos   (OpenCV)
-    2. filtros: descarta texto pequeno, o "$" e acha a vírgula
+    2. filtros: descarta texto pequeno e acha a vírgula
     3. cada dígito -> formato do TMNIST (28x28, centro de massa no meio)  (Pillow)
     4. classificação de cada dígito (services/classificador.py)
 
@@ -10,6 +10,10 @@ A foto é processada SÓ EM MEMÓRIA: nada é salvo em disco (requisito de
 Software Seguro: a foto pode conter rostos, lugares etc.).
 
 Rascunho de onde estas regras saíram: backend/prototipo/segmentar.py
+
+Escopo do MVP: a etiqueta tem só o preço em números (dígitos + vírgula/ponto),
+SEM "$" ou outros símbolos. O modelo só conhece 0-9: um símbolo seria lido
+como algum dígito. Evolução: treinar o modelo com todos os caracteres.
 """
 import cv2
 import numpy as np
@@ -19,8 +23,7 @@ from PIL import Image
 # Limites dos filtros (calibrados em etiquetas artificiais; podem precisar
 # de ajuste com fotos reais da webcam, por isso ficam aqui no topo).
 # ---------------------------------------------------------------------
-LIMITE_ALTURA = 0.5    # filtro 1: menor que 50% do maior contorno = texto pequeno
-LIMITE_SIMBOLO = 1.15  # filtro 3: 15% mais alto que um dígito típico = símbolo ("$")
+LIMITE_ALTURA = 0.5    # menor que 50% do maior contorno = texto pequeno (ou vírgula)
 CASAS_DECIMAIS = 2     # centavos: sempre 2 dígitos depois do separador decimal
 
 
@@ -68,15 +71,14 @@ def _mediana(valores):
 
 
 def _separar_digitos(caixas):
-    """Filtros 1 e 3: devolve (dígitos ordenados da esquerda p/ direita, altura típica)."""
-    # Filtro 1: o preço é o texto MAIOR da etiqueta; descarta o texto pequeno.
+    """Filtro 1: devolve (dígitos ordenados da esquerda p/ direita, altura típica)."""
+    # O preço é o texto MAIOR da etiqueta; descarta o texto pequeno.
     altura_maxima = max(altura for (_, _, _, altura) in caixas)
-    grandes = [c for c in caixas if c[3] >= LIMITE_ALTURA * altura_maxima]
+    digitos = [c for c in caixas if c[3] >= LIMITE_ALTURA * altura_maxima]
 
-    # Filtro 3: descarta o "$" (mais alto que os dígitos). O modelo só conhece
-    # 0-9: se o "$" chegasse nele, viraria um dígito (no teste, virou "5").
-    altura_digito = _mediana(c[3] for c in grandes)
-    digitos = [c for c in grandes if c[3] <= LIMITE_SIMBOLO * altura_digito]
+    # Altura típica de um dígito: a MEDIANA (o valor do meio da lista ordenada).
+    # Usada no filtro 2 para achar a linha dos dígitos.
+    altura_digito = _mediana(c[3] for c in digitos)
 
     # Ordem de leitura: da esquerda para a direita (pelo x)
     digitos.sort(key=lambda c: c[0])
