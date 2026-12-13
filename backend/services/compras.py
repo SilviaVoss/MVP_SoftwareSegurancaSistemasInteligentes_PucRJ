@@ -9,6 +9,9 @@ e devolve a compra SEMPRE no formato do contrato da API:
      "total_origem": 25.98, "total_destino": 7.48}
 
 As rotas só chamam estas funções e traduzem os erros em códigos HTTP.
+
+As CONTAS (subtotais, totais e conversão) são feitas aqui, em Python.
+O banco só guarda e devolve os dados "crus" (preço, quantidade, cotação).
 """
 from db import consultas
 from db.conexao import conectar
@@ -40,16 +43,52 @@ def _atualizar_cotacao(caminho_banco, compra):
         pass  # sem cotação nova; o SQL usa a última salva
 
 
+def _taxa_da_compra(con, compra):
+    """Qual taxa usar para converter esta compra.
+
+    - Moedas iguais (BRL -> BRL): taxa 1 (esse par nunca é salvo no banco).
+    - Senão: a cotação MAIS RECENTE salva para o par de moedas.
+    - Se nunca houve cotação salva: None (os valores convertidos ficam vazios).
+    """
+    if compra["moeda_origem"] == compra["moeda_destino"]:
+        return 1.0
+    # Sem data: buscar_cotacao_salva devolve a mais recente que existir
+    cotacao = consultas.buscar_cotacao_salva(
+        con, compra["moeda_origem"], compra["moeda_destino"])
+    return cotacao["taxa"] if cotacao else None
+
+
+def _converter(valor, taxa):
+    """valor x taxa, arredondado em 2 casas; None se não houver taxa."""
+    if taxa is None:
+        return None
+    return round(valor * taxa, 2)
+
+
 def _montar_compra(con, compra):
-    """Junta dados da compra + itens + totais no formato do contrato."""
-    totais = consultas.calcular_totais(con, compra["id"])
+    """Busca os itens, faz as contas e monta a compra no formato do contrato."""
+    taxa = _taxa_da_compra(con, compra)
+
+    itens = []
+    for item in consultas.listar_itens(con, compra["id"]):
+        subtotal = item["preco"] * item["quantidade"]
+        itens.append({
+            **item,  # id, descricao, preco, quantidade (como vieram do banco)
+            "subtotal_origem": round(subtotal, 2),
+            "subtotal_destino": _converter(subtotal, taxa),
+        })
+
+    # Total: soma dos subtotais SEM arredondar (arredonda só no fim, para os
+    # centavos arredondados de cada item não se acumularem no total).
+    total = sum(item["preco"] * item["quantidade"] for item in itens)
+
     return {
         "id": compra["id"],
         "moeda_origem": compra["moeda_origem"],
         "moeda_destino": compra["moeda_destino"],
-        "itens": consultas.listar_itens(con, compra["id"]),
-        "total_origem": totais["total_origem"],
-        "total_destino": totais["total_destino"],
+        "itens": itens,
+        "total_origem": round(total, 2),
+        "total_destino": _converter(total, taxa),
     }
 
 
