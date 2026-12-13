@@ -6,6 +6,7 @@ e o "falso Frankfurter" (taxas fixas, ex.: MXN -> BRL = 0,3; sem internet).
 Organização: um bloco por grupo de rotas (saúde, cotação, compras, leitura).
 """
 import io
+import os
 
 import pytest
 from PIL import Image, ImageDraw, ImageFont
@@ -323,6 +324,25 @@ def test_leitura_maior_que_5mb_413(cliente):
     grande = b"\x89PNG\r\n\x1a\n" + b"0" * (6 * 1024 * 1024)  # "PNG" de 6 MB
     resposta = enviar_foto(cliente, grande)
     assert resposta.status_code == 413
+
+
+# Fotos REAIS de etiquetas (backend/data/exemplos/): fundo com degradê,
+# vírgula afastada, centavos menores que os reais, fundo cinza com sombra.
+PASTA_EXEMPLOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "data", "exemplos")
+
+
+@pytest.mark.parametrize("arquivo, texto, valor", [
+    ("etiqueta_99_99.png", "99,99", 99.99),
+    ("etiqueta_1_79.png", "1,79", 1.79),     # centavos menores que o "1"
+    ("etiqueta_25_84.png", "25,84", 25.84),  # fundo cinza, bordas com sombra
+])
+def test_leitura_fotos_reais(cliente, arquivo, texto, valor):
+    with open(os.path.join(PASTA_EXEMPLOS, arquivo), "rb") as foto:
+        resposta = enviar_foto(cliente, foto.read(), arquivo)
+    assert resposta.status_code == 200
+    assert resposta.get_json()["texto"] == texto
+    assert resposta.get_json()["valor"] == valor
 
 
 def test_leitura_nao_salva_a_foto(cliente, tmp_path):
