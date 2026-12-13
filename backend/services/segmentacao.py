@@ -2,7 +2,7 @@
 
 Pipeline (este arquivo cuida das etapas 1 a 3):
     1. foto -> tons de cinza -> binarização (Otsu invertida) -> contornos   (OpenCV)
-    2. filtros: descarta texto pequeno e acha a vírgula
+    2. filtro: descarta o que é pequeno (texto da etiqueta, vírgula, ponto)
     3. cada dígito -> formato do TMNIST (28x28, centro de massa no meio)  (Pillow)
     4. classificação de cada dígito (services/classificador.py)
 
@@ -11,9 +11,12 @@ Software Seguro: a foto pode conter rostos, lugares etc.).
 
 Rascunho de onde estas regras saíram: backend/prototipo/segmentar.py
 
-Escopo do MVP: a etiqueta tem só o preço em números (dígitos + vírgula/ponto),
-SEM "$" ou outros símbolos. O modelo só conhece 0-9: um símbolo seria lido
-como algum dígito. Evolução: treinar o modelo com todos os caracteres.
+Escopo do MVP:
+- A etiqueta tem só o preço em números (dígitos + vírgula/ponto), SEM "$" ou
+  outros símbolos. O modelo só conhece 0-9: um símbolo seria lido como dígito.
+- A vírgula não é localizada: os 2 ÚLTIMOS dígitos são sempre os centavos
+  (a montagem do número fica em services/classificador.py).
+Evolução: treinar o modelo com todos os caracteres (símbolos, vírgula, ponto).
 """
 import cv2
 import numpy as np
@@ -23,8 +26,8 @@ from PIL import Image
 # Limites dos filtros (calibrados em etiquetas artificiais; podem precisar
 # de ajuste com fotos reais da webcam, por isso ficam aqui no topo).
 # ---------------------------------------------------------------------
-LIMITE_ALTURA = 0.5    # menor que 50% do maior contorno = texto pequeno (ou vírgula)
-CASAS_DECIMAIS = 2     # centavos: sempre 2 dígitos depois do separador decimal
+LIMITE_ALTURA = 0.5    # menor que 50% do maior contorno = texto pequeno, vírgula ou ponto
+MINIMO_DIGITOS = 3     # um preço tem pelo menos 1 dígito de reais + 2 de centavos
 
 
 class ImagemIlegivel(Exception):
@@ -61,60 +64,24 @@ def _caixas_dos_contornos(binaria):
 
 
 # ---------------------------------------------------------------------
-# Etapa 2: filtros
+# Etapa 2: filtro
 # ---------------------------------------------------------------------
 
-def _mediana(valores):
-    """Valor do meio da lista ordenada (não é "puxado" por valores extremos)."""
-    ordenados = sorted(valores)
-    return ordenados[len(ordenados) // 2]
-
-
 def _separar_digitos(caixas):
-    """Filtro 1: devolve (dígitos ordenados da esquerda p/ direita, altura típica)."""
-    # O preço é o texto MAIOR da etiqueta; descarta o texto pequeno.
+    """Mantém só os dígitos do preço, ordenados da esquerda para a direita.
+
+    Regra: o preço é o texto MAIOR da etiqueta. Fica só o que tem pelo menos
+    50% da altura do maior contorno; o resto (texto pequeno, vírgula, ponto,
+    sujeira da foto) é descartado.
+    Funciona também com centavos menores que os reais (ex.: "1,79" em que o
+    "79" tem 2/3 da altura do "1").
+    """
     altura_maxima = max(altura for (_, _, _, altura) in caixas)
     digitos = [c for c in caixas if c[3] >= LIMITE_ALTURA * altura_maxima]
 
-    # Altura típica de um dígito: a MEDIANA (o valor do meio da lista ordenada).
-    # Usada no filtro 2 para achar a linha dos dígitos.
-    altura_digito = _mediana(c[3] for c in digitos)
-
     # Ordem de leitura: da esquerda para a direita (pelo x)
     digitos.sort(key=lambda c: c[0])
-    return digitos, altura_digito
-
-
-def _posicoes_dos_separadores(caixas, digitos, altura_digito):
-    """Filtro 2: posição de cada vírgula/ponto (quantos dígitos há à esquerda).
-
-    Um separador é um contorno PEQUENO que:
-    a) fica entre o primeiro e o último dígito (na horizontal);
-    b) começa na metade de baixo da linha dos dígitos (perto da linha de base).
-    """
-    inicio_preco = digitos[0][0]
-    fim_preco = digitos[-1][0] + digitos[-1][2]
-    meio_digitos = _mediana(c[1] for c in digitos) + altura_digito / 2
-
-    posicoes = []
-    for (x, y, _, altura) in caixas:
-        pequeno = altura < LIMITE_ALTURA * altura_digito
-        if pequeno and inicio_preco < x < fim_preco and y >= meio_digitos:
-            posicoes.append(sum(1 for d in digitos if d[0] < x))
-    return sorted(posicoes)
-
-
-def _posicao_decimal(posicoes_separadores, total_digitos):
-    """Depois de qual dígito vem o separador decimal.
-
-    Regra: o último separador com exatamente 2 dígitos depois dele
-    (em "1.299,00" o ponto tem 3 depois, a vírgula tem 2: decimal = vírgula).
-    Reserva: se nenhum servir, assume que os 2 últimos dígitos são centavos.
-    """
-    for posicao in reversed(posicoes_separadores):
-        if total_digitos - posicao == CASAS_DECIMAIS:
-            return posicao
-    return total_digitos - CASAS_DECIMAIS
+    return digitos
 
 
 # ---------------------------------------------------------------------
@@ -167,10 +134,7 @@ def preparar_digito(recorte):
 def segmentar(imagem_bytes):
     """Da foto (bytes do jpg/png) aos dígitos prontos para o modelo.
 
-    Devolve um dicionário:
-        "digitos": lista de arrays de 784 pixels, na ordem de leitura;
-        "posicao_decimal": depois de quantos dígitos vem a vírgula
-                           (ex.: 12,99 -> 2; 1.299,00 -> 4).
+    Devolve uma lista de arrays de 784 pixels (um por dígito), na ordem de leitura.
     Lança ImagemIlegivel se não achar um preço.
     """
     binaria = _binarizar(imagem_bytes)
@@ -178,19 +142,10 @@ def segmentar(imagem_bytes):
     if not caixas:
         raise ImagemIlegivel("Nenhum texto encontrado na imagem.")
 
-    digitos, altura_digito = _separar_digitos(caixas)
-    # Precisa de pelo menos 3 dígitos: 1 de reais + 2 de centavos
-    if len(digitos) <= CASAS_DECIMAIS:
+    digitos = _separar_digitos(caixas)
+    if len(digitos) < MINIMO_DIGITOS:
         raise ImagemIlegivel("Dígitos insuficientes para formar um preço.")
-
-    separadores = _posicoes_dos_separadores(caixas, digitos, altura_digito)
 
     # Recorta cada dígito da imagem binária e põe no formato do TMNIST.
     # binaria[y:y+h, x:x+w]: fatia do array = só o retângulo daquele dígito.
-    imagens = [preparar_digito(binaria[y:y + h, x:x + w])
-               for (x, y, w, h) in digitos]
-
-    return {
-        "digitos": imagens,
-        "posicao_decimal": _posicao_decimal(separadores, len(digitos)),
-    }
+    return [preparar_digito(binaria[y:y + h, x:x + w]) for (x, y, w, h) in digitos]
