@@ -13,9 +13,10 @@
    ========================================================================== */
 
 // Posição da moldura dentro da caixa da câmera, em frações (igual ao CSS:
-// ".camera__moldura { inset: 30% 15% }" -> 30% em cima/embaixo, 15% nos lados).
+// ".camera__moldura { inset: 35% 25% }" -> 35% em cima/embaixo, 25% nos lados,
+// sobrando 50% de largura e 30% de altura para a moldura).
 // Se mudar a moldura no CSS, mude aqui também.
-const MOLDURA = { esquerda: 0.15, topo: 0.30, largura: 0.70, altura: 0.40 };
+const MOLDURA = { esquerda: 0.25, topo: 0.35, largura: 0.50, altura: 0.30 };
 
 // Endereço temporário da foto mostrada na tela (ver mostrarImagem)
 let enderecoFotoNaTela = null;
