@@ -9,8 +9,8 @@
    Definidas uma vez e reutilizadas em todo o arquivo:
    para mudar a cor principal, muda-se só aqui. */
 :root {
-  --cor-principal: #0f766e;        /* verde-azulado */
-  --cor-principal-escura: #115e59;
+  --cor-principal: #1d4ed8;        /* azul */
+  --cor-principal-escura: #1e3a8a;
   --cor-destaque: #f59e0b;         /* âmbar, lembra etiqueta de preço */
   --cor-fundo: #f4f6f8;
   --cor-cartao: #ffffff;
@@ -171,7 +171,8 @@ button, input, select {
    O box-shadow gigante escurece tudo FORA dela, destacando a área do preço. */
 .camera__moldura {
   position: absolute;
-  inset: 30% 15%;              /* distância das bordas: cima/baixo 30%, lados 15% */
+  inset: 35% 25%;              /* distância das bordas: cima/baixo 35%, lados 25% */
+                               /* (se mudar, mude também MOLDURA em js/camera.js) */
   border: 3px solid var(--cor-destaque);
   border-radius: 8px;
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
@@ -226,7 +227,7 @@ button, input, select {
 }
 
 .botao--secundario:hover {
-  background: rgba(15, 118, 110, 0.08);
+  background: rgba(29, 78, 216, 0.08);
 }
 
 .botao:disabled {
