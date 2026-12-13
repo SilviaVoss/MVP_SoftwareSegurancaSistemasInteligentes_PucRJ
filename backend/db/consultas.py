@@ -1,5 +1,8 @@
 """Consultas SQL do projeto (SQL puro, sem ORM).
 
+O banco serve só para ARMAZENAR e CONSULTAR os dados. As contas (subtotais,
+totais e conversão de moeda) ficam no Python, em services/compras.py.
+
 Cada função recebe uma conexão aberta (`con`, criada com db.conexao.conectar)
 e quem chama decide quando abrir e fechar. Assim várias consultas podem
 usar a mesma conexão.
@@ -69,26 +72,6 @@ def salvar_cotacao(con, cotacao):
 # COMPRAS E ITENS
 # =====================================================================
 
-# Trecho de SQL reaproveitado nas consultas de itens e de totais:
-# "qual taxa usar para converter esta compra?"
-#
-# - LEFT JOIN cotacoes ... ct.id = (subconsulta): liga a compra à cotação MAIS
-#   RECENTE do seu par de moedas. A subconsulta (o SELECT entre parênteses)
-#   escolhe o id dessa cotação. LEFT JOIN (e não JOIN): se não houver cotação
-#   salva, a compra aparece mesmo assim, com a taxa vazia (NULL).
-# - CASE: se as duas moedas forem iguais (BRL -> BRL), a taxa é 1
-#   (esse par nunca é salvo em cotacoes, então o LEFT JOIN viria vazio).
-JUNCAO_COTACAO = """
-    LEFT JOIN cotacoes ct ON ct.id = (
-        SELECT id FROM cotacoes
-        WHERE origem = c.moeda_origem AND destino = c.moeda_destino
-        ORDER BY data DESC
-        LIMIT 1
-    )
-"""
-TAXA = "CASE WHEN c.moeda_origem = c.moeda_destino THEN 1.0 ELSE ct.taxa END"
-
-
 def criar_compra(con, moeda_origem, moeda_destino):
     """Cria uma compra vazia e devolve o id gerado pelo banco."""
     cursor = con.execute(
@@ -138,48 +121,15 @@ def remover_item(con, compra_id, item_id):
 
 
 def listar_itens(con, compra_id):
-    """Itens da compra com os subtotais na moeda de origem e de destino.
-
-    JOIN compras <-> itens <-> cotacoes (a mais recente).
-    Se não houver cotação, subtotal_destino vem None.
-    """
+    """Itens da compra, como estão guardados (sem contas), na ordem de inclusão."""
     linhas = con.execute(
-        f"""
-        SELECT i.id,
-               i.descricao,
-               i.preco,
-               i.quantidade,
-               ROUND(i.preco * i.quantidade, 2)               AS subtotal_origem,
-               ROUND(i.preco * i.quantidade * {TAXA}, 2)      AS subtotal_destino
-        FROM compras c
-        JOIN itens i ON i.compra_id = c.id
-        {JUNCAO_COTACAO}
-        WHERE c.id = ?
-        ORDER BY i.id
+        """
+        SELECT id, descricao, preco, quantidade
+        FROM itens
+        WHERE compra_id = ?
+        ORDER BY id
         """,
         (compra_id,),
     ).fetchall()
     # fetchall(): todas as linhas; convertemos cada uma em dicionário
     return [dict(linha) for linha in linhas]
-
-
-def calcular_totais(con, compra_id):
-    """Totais da compra: SUM(preco * quantidade), na origem e convertido.
-
-    LEFT JOIN itens: uma compra SEM itens também aparece (totais 0).
-    COALESCE(x, 0): troca NULL por 0 (o SUM de "nada" é NULL, não 0).
-    GROUP BY c.id: agrupa todos os itens da compra numa linha só.
-    """
-    linha = con.execute(
-        f"""
-        SELECT ROUND(COALESCE(SUM(i.preco * i.quantidade), 0), 2)          AS total_origem,
-               ROUND(COALESCE(SUM(i.preco * i.quantidade), 0) * {TAXA}, 2) AS total_destino
-        FROM compras c
-        LEFT JOIN itens i ON i.compra_id = c.id
-        {JUNCAO_COTACAO}
-        WHERE c.id = ?
-        GROUP BY c.id
-        """,
-        (compra_id,),
-    ).fetchone()
-    return dict(linha) if linha else None
