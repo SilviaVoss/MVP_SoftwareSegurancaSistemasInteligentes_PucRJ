@@ -99,13 +99,11 @@ python app.py
 
 ### 2. Front-end
 
-Abra a pasta `frontend/` com um servidor local, por exemplo a extensão
-**Live Server** do VS Code (botão direito em `index.html` → *Open with Live Server*).
-Ele abre em `http://127.0.0.1:5500`.
+Com a API rodando, **abra o arquivo `frontend/index.html` no navegador** (duplo clique).
+Não é preciso instalar nada. Na primeira vez, o navegador pede permissão para usar a webcam.
 
-> Não abra o `index.html` com duplo clique (`file://`): o navegador bloqueia a webcam
-> fora de `localhost`/`127.0.0.1`/HTTPS. Se o front rodar em outra porta, ajuste
-> `CORS_ORIGENS` no `backend/.env`.
+> Também funciona com um servidor local na porta 5500 (ex.: extensão **Live Server**
+> do VS Code). Se o front rodar em outra porta, ajuste `CORS_ORIGENS` no `backend/.env`.
 
 ## API
 
@@ -172,7 +170,7 @@ trocado por um modelo pior.
 | **SQL Injection** | Todas as consultas usam parâmetros (`?`), nunca valores colados no texto do SQL. |
 | **Injeção na API externa** | O código de moeda é validado antes de montar a chamada à Frankfurter. |
 | **Controle de acesso aos dados** | Um item só pode ser removido pela compra a que pertence. |
-| **CORS restrito** | Só as origens do front-end (`CORS_ORIGENS`) podem chamar a API, e só nas rotas `/api/*`. |
+| **CORS restrito** | Só as origens do front-end (`CORS_ORIGENS`) podem chamar a API, e só nas rotas `/api/*`; outros sites são bloqueados. **Escolha consciente do MVP:** a origem `null` é liberada para o `index.html` funcionar aberto direto no navegador (`file://`). Essa origem também é usada por outras páginas especiais (ex.: iframes "sandbox"), o que abre um pouco a API; o risco é baixo porque ela roda só no computador do usuário (`127.0.0.1`), sem login, dados pessoais ou fotos guardadas. Em produção: front num endereço próprio, com HTTPS, e só ele liberado. |
 | **Mensagens de erro** | Erros internos (500) devolvem uma mensagem genérica, sem detalhes de arquivos, linhas ou SQL. O modo `debug` do Flask é só para desenvolvimento. |
 | **Dependências** | A versão do scikit-learn é fixada (1.6.1), a mesma usada no treino, para que o modelo carregue sem incompatibilidades. |
 

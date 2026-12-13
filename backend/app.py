@@ -44,9 +44,16 @@ INFO = Info(
 TAG_SAUDE = Tag(name="Saúde", description="Verifica se a API está no ar")
 
 # Origens (endereços) do front-end que podem chamar esta API.
-# Por padrão, o Live Server do VS Code (porta 5500).
+# - "null": o index.html aberto direto no navegador (duplo clique, file://).
+#   O navegador manda a origem "null" nesse caso.
+#   ATENÇÃO (segurança): "null" também é usada por outras páginas especiais
+#   (ex.: iframes "sandbox"), então liberá-la abre um pouco a API. Escolha
+#   consciente para o MVP: a API roda só neste computador (127.0.0.1), não tem
+#   login, dados pessoais nem fotos guardadas. Em produção: front num endereço
+#   próprio (HTTPS) e SÓ ele liberado.
+# - Porta 5500: o front servido por um servidor local (ex.: Live Server).
 # Para trocar, defina CORS_ORIGENS no arquivo .env, separando por vírgula.
-ORIGENS_PADRAO = "http://127.0.0.1:5500,http://localhost:5500"
+ORIGENS_PADRAO = "null,http://127.0.0.1:5500,http://localhost:5500"
 
 
 def erro_de_validacao(erro):
