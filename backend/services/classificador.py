@@ -19,6 +19,11 @@ from services.segmentacao import segmentar
 PASTA_BACKEND = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAMINHO_MODELO = os.path.join(PASTA_BACKEND, "ml_model", "modelo.pkl")
 
+# Regra do MVP: os 2 ÚLTIMOS dígitos são sempre os centavos.
+# (A vírgula não é localizada na foto. Evolução: o modelo reconhecer também
+#  a vírgula e o ponto, em vez de usar esta regra.)
+CASAS_DECIMAIS = 2
+
 
 def carregar_modelo():
     """Carrega o modelo treinado. Chamada UMA vez, ao iniciar o app (create_app).
@@ -30,14 +35,14 @@ def carregar_modelo():
         return load(arquivo)
 
 
-def montar_valor(digitos, posicao_decimal):
-    """Junta os dígitos lidos e a posição da vírgula no formato do contrato.
+def montar_valor(digitos):
+    """Junta os dígitos lidos no formato do contrato (2 últimos = centavos).
 
-    Ex.: digitos ["1","2","9","9"], posicao_decimal 2 ->
-         {"valor": 12.99, "texto": "12,99", "digitos": ["1","2","9","9"]}
+    Ex.: ["1","2","9","9"] -> {"valor": 12.99, "texto": "12,99", "digitos": [...]}
     """
-    inteiro = "".join(digitos[:posicao_decimal])    # antes da vírgula: "12"
-    centavos = "".join(digitos[posicao_decimal:])   # depois da vírgula: "99"
+    # [:-2] = tudo menos os 2 últimos; [-2:] = só os 2 últimos
+    inteiro = "".join(digitos[:-CASAS_DECIMAIS])    # antes da vírgula: "12"
+    centavos = "".join(digitos[-CASAS_DECIMAIS:])   # depois da vírgula: "99"
 
     # int(): tira zeros à esquerda ("012" -> 12), e o texto fica "12,99".
     # O float usa ponto (padrão do Python/JSON); o texto usa vírgula (padrão BR).
@@ -54,12 +59,12 @@ def ler_preco(modelo, imagem_bytes):
 
     Lança segmentacao.ImagemIlegivel se não achar um preço na foto.
     """
-    resultado = segmentar(imagem_bytes)
+    imagens = segmentar(imagem_bytes)
 
     # predict recebe TODOS os dígitos de uma vez (uma linha de 784 pixels por
     # dígito) e devolve a classe de cada um, na mesma ordem: ex. [1, 2, 9, 9].
-    classes = modelo.predict(resultado["digitos"])
+    classes = modelo.predict(imagens)
 
     # Cada classe vira texto ("1", "2"...), formato do contrato da API
     digitos = [str(classe) for classe in classes]
-    return montar_valor(digitos, resultado["posicao_decimal"])
+    return montar_valor(digitos)
