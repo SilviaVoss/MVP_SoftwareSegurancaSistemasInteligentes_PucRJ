@@ -1,9 +1,7 @@
 /* ==========================================================================
    carrinho.js — Desenha a compra na tela (bloco 3, "Sua compra")
 
-   Recebe a compra no formato que a API devolve e atualiza a lista de itens
-   e os totais. Este arquivo não chama a API: só mostra. O arquivo app.js
-   chama a API e depois entrega a compra para este arquivo desenhar.
+   Recebe a compra da API, atualiza a lista de itens e os totais. 
 
    Formato da compra (contrato da API):
      {id, moeda_origem, moeda_destino, total_origem, total_destino,
@@ -14,7 +12,7 @@
 /* Formata um número como dinheiro, no padrão brasileiro.
    Ex.: formatarMoeda(12.99, "BRL") -> "R$ 12,99"
         formatarMoeda(12.99, "MXN") -> "MX$ 12,99"
-   Intl.NumberFormat já vem no navegador: sabe o símbolo de cada moeda,
+   Intl.NumberFormat nativo do navegador, possui o símbolo de cada moeda,
    a vírgula decimal e as casas decimais certas (o iene, JPY, não tem centavos).
    null ou undefined (ex.: sem cotação) vira "—". */
 function formatarMoeda(valor, moeda) {
@@ -82,7 +80,6 @@ function desenharCarrinho(compra, aoRemover) {
   const lista = document.getElementById("lista-itens");
 
   // replaceChildren(...linhas): troca TODO o conteúdo da lista pelas linhas novas.
-  // (Mais simples e seguro que ir apagando e inserindo um por um.)
   // map: transforma cada item da compra numa linha <li>.
   lista.replaceChildren(
     ...compra.itens.map((item) => criarLinhaItem(item, compra, aoRemover)),

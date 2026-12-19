@@ -66,24 +66,22 @@ function avisarCamera(mensagem) {
 
 /* Calcula qual pedaço do VÍDEO corresponde à moldura vista na TELA.
 
-   Só matemática (não mexe na tela), por isso dá para testar sozinha.
-   Por que a conta? O CSS usa "object-fit: cover": o vídeo é ampliado até
-   cobrir a caixa inteira, e o que sobra é cortado. Ex.: uma webcam 16:9 numa
-   caixa 4:3 tem as laterais cortadas. Então a moldura na tela não está na
-   mesma posição, em pixels, que no vídeo original.
-
-   caixa: tamanho da caixa na tela {largura, altura}
-   video: tamanho real do vídeo   {largura, altura}
-   Devolve o retângulo no vídeo: {x, y, largura, altura} (em pixels do vídeo). */
+   Parâmetros:
+   - caixa: o tamanho da caixa da câmera na tela, {largura, altura}.
+   - video: o tamanho real do vídeo gravado pela webcam, {largura, altura}.
+   A função devolve o retângulo da moldura no vídeo original, no formato
+   {x, y, largura, altura}, em pixels do vídeo. */
 function calcularRecorte(caixa, video) {
-  // "cover": usa a MAIOR escala, para cobrir a caixa nas duas direções
+  // A regra "cover" usa a MAIOR das duas escalas, para o vídeo preencher a
+  // caixa tanto na largura quanto na altura.
   const escala = Math.max(caixa.largura / video.largura, caixa.altura / video.altura);
 
-  // Quanto do vídeo ampliado "vazou" para fora da caixa, de cada lado
+  // Tamanho da parte do vídeo ampliado que fica escondida em cada lado da caixa
   const sobraX = (video.largura * escala - caixa.largura) / 2;
   const sobraY = (video.altura * escala - caixa.altura) / 2;
 
-  // Posição da moldura na tela -> soma a parte cortada -> divide pela escala
+  // Para cada medida, a função parte da posição da moldura na tela, soma a
+  // parte escondida do vídeo e divide pela escala, chegando à medida no vídeo.
   return {
     x: Math.round((MOLDURA.esquerda * caixa.largura + sobraX) / escala),
     y: Math.round((MOLDURA.topo * caixa.altura + sobraY) / escala),

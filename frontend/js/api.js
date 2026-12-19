@@ -1,20 +1,14 @@
 /* ==========================================================================
    api.js — Conversa com o back-end (a API Flask)
 
-   Todas as chamadas à API ficam aqui. O resto do front só usa estas funções
-   e não precisa saber URLs, métodos HTTP nem formato de erro.
-
-   O front e o back rodam SEPARADOS: o front no Live Server (porta 5500) e a
-   API no Flask (porta 5000). Por isso a URL é completa, e não "/api/...".
+   Este arquivo reúne todas as chamadas à API. 
    ========================================================================== */
 
-// Endereço da API: se mudar, muda só aqui.
+// Endereço da API
 const API_URL = "http://127.0.0.1:5000/api";
 
 
-/* Erro vindo da API, com a mensagem em português e o status HTTP.
-   "extends Error": é um erro comum do JavaScript, com um campo a mais (status).
-   O status serve para decidir o que fazer (ex.: 404 numa compra antiga). */
+/* Erro vindo da API, com a mensagem em português e o status HTTP.*/
 class ErroApi extends Error {
   constructor(mensagem, status) {
     super(mensagem);
@@ -33,14 +27,11 @@ async function chamarApi(caminho, opcoes = {}) {
     // fetch: faz a requisição HTTP. "await" espera a resposta chegar.
     resposta = await fetch(API_URL + caminho, opcoes);
   } catch {
-    // O fetch só cai aqui quando NÃO houve resposta nenhuma:
-    // API desligada, sem internet ou bloqueio de CORS.
     // status 0 = "não houve resposta" (não existe status HTTP 0).
     throw new ErroApi("Não foi possível conectar à API. Ela está ligada?", 0);
   }
 
   // A API sempre responde em JSON, inclusive nos erros: {"erro": "..."}.
-  // Se vier outra coisa (ex.: uma página HTML de erro), não quebra: fica {}.
   let dados = {};
   try {
     dados = await resposta.json();
@@ -75,8 +66,7 @@ function opcoesJson(metodo, corpo) {
    foto: um arquivo (File) ou Blob com a imagem PNG/JPG. */
 async function lerPreco(foto) {
   // FormData monta o "multipart/form-data", o formato de envio de arquivos.
-  // (Não definimos o Content-Type: o navegador faz isso sozinho, com os
-  //  separadores certos.)
+  // (O navegador define o Content-Type, com os separadores certos.)
   const formulario = new FormData();
   formulario.append("imagem", foto, foto.name || "foto.png");
   return chamarApi("/leitura", { method: "POST", body: formulario });

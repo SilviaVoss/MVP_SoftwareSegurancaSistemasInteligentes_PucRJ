@@ -16,11 +16,11 @@ const MOEDAS_PADRAO = { origem: "USD", destino: "BRL" };
 const CHAVE_MOEDAS = "conversor.moedas";
 const CHAVE_COMPRA = "conversor.compraId";
 
-// Mesmo limite da API (5 MB). Conferido também aqui: um arquivo grande
-// recusado pelo servidor pode aparecer no navegador como "falha de conexão".
+// Mesmo limite da API (5 MB). 
+// Um arquivo grande recusado pelo servidor pode aparecer no navegador como "falha de conexão".
 const TAMANHO_MAXIMO = 5 * 1024 * 1024;
 
-/* ESTADO: um lugar só que guarda "como a página está agora".
+/* ESTADO: guarda "como a página está agora".
    As funções leem e atualizam este objeto; a tela é desenhada a partir dele. */
 const estado = {
   origem: MOEDAS_PADRAO.origem,   // moeda dos preços
@@ -51,11 +51,12 @@ function mostrarAviso(mensagem, ehErro = false) {
   temporizadorAviso = setTimeout(() => { aviso.hidden = true; }, 3000);
 }
 
-/* localStorage: uma "gaveta" do navegador que guarda textos entre visitas.
-   Fica no computador do usuário. A API não tem login, então o servidor não
-   sabe a qual usuário cada compra pertence: o navegador é que guarda o id.
-   try/catch: em janela anônima ou com bloqueio, ele pode dar erro; a página
-   continua funcionando, só não lembra das escolhas. */
+/* localStorage: um local no computador do usuário que guarda textos do navegador entre visitas.
+   Em janela anônima, ou quando o usuário bloqueia o armazenamento de dados
+   nas configurações, o navegador pode recusar o acesso ao localStorage e
+   lançar um erro. O try/catch captura esse erro. Assim, a página continua
+   funcionando, mas não lembra das moedas escolhidas nem da compra em
+   andamento na próxima visita. */
 function guardar(chave, valor) {
   try {
     if (valor === null) {
@@ -65,7 +66,7 @@ function guardar(chave, valor) {
       localStorage.setItem(chave, JSON.stringify(valor));
     }
   } catch {
-    // sem localStorage: segue sem guardar
+    // O navegador recusou o acesso ao localStorage: a função termina sem guardar.
   }
 }
 

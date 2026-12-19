@@ -26,7 +26,7 @@ load_dotenv(os.path.join(PASTA_BACKEND, ".env"))
 
 # Informações que aparecem no topo da página do Swagger
 INFO = Info(
-    title="Conversor de Preços API",
+    title="Cifra API",
     version="1.0.0",
     description="Lê o preço de uma etiqueta por foto (ML) e converte para outra moeda.",
 )

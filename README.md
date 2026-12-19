@@ -1,6 +1,6 @@
-# Conversor de Preços por Foto — MVP
+# Cifra — conversor de preços por foto (MVP)
 
-Ferramenta para viajantes: o usuário fotografa a etiqueta de preço, o sistema
+ O **para viajantes: o usuário fotografa a etiqueta de preço, o sistema
 reconhece o valor com um modelo de machine learning e converte para outra moeda.
 Inclui um carrinho de compras com o total convertido.
 
@@ -19,7 +19,7 @@ foto da etiqueta
    │
    ▼
 segmentação (OpenCV)     tons de cinza → binarização de Otsu → contornos
-   │                     → descarta o que é pequeno (texto, vírgula, ponto)
+   │                     → descarta os contornos pequenos (texto, vírgula, ponto)
    ▼
 preparação (Pillow)      cada dígito no formato do TMNIST: 28×28, centralizado
    │                     pelo centro de massa, 784 pixels
@@ -33,8 +33,12 @@ montagem do número       os 2 últimos dígitos são os centavos  →  12,99
 conversão de moeda       cotação da API Frankfurter (com cache no banco)
 ```
 
-O **machine learning** é o classificador de dígitos. A segmentação é
-processamento de imagem clássico, que prepara os dígitos para o modelo.
+Uma viajante está num supermercado e quer saber quanto custa um produto na sua moeda local. Ela aponta a câmera para a etiqueta, deixa o preço
+dentro da moldura e tira a foto.
+
+O sistema separa cada dígito presente na foto, tratando para que cada um fique no mesmo formato das imagens usadas no treinamento do modelo. Em seguida, o
+**modelo de machine learning** reconhece cada dígito e o classifica como um
+número de 0 a 9. Com os dígitos reconhecidos, o sistema monta o preço, e o converte para a moeda selecionada, de acordo com a cotação do dia.
 
 ## O modelo
 
@@ -46,11 +50,8 @@ processamento de imagem clássico, que prepara os dígitos para o modelo.
 | Desempenho | Validação cruzada 0,968 · conjunto de teste 0,983 · maior confusão: 7 → 1 |
 | Exportação | `pickle`, em `backend/ml_model/modelo.pkl` (retreinado com todo o dataset) |
 
-O MNIST (manuscrito) foi descartado porque etiquetas de preço são **impressas**.
-
 ## Estrutura
 
-O projeto tem duas partes independentes: o back-end **não** serve o front-end.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -123,9 +124,7 @@ Todas as rotas ficam sob `/api` e respondem em JSON. Erros vêm como
 
 Moedas suportadas no front-end: BRL, USD, EUR, MXN, GBP, JPY, CAD, CHF, AUD.
 
-A cotação vem da [API Frankfurter](https://frankfurter.dev) (gratuita, sem chave),
-que publica uma vez por dia útil. Ela fica salva no banco (cache): se a API estiver
-fora do ar, a última cotação salva é usada e marcada como `"desatualizada": true`.
+A cotação vem da [API Frankfurter](https://frankfurter.dev) (gratuita, sem chave), que publica uma vez por dia útil. Ela fica salva no banco (cache): se a API estiver fora do ar, a última cotação salva é usada e marcada como `"desatualizada": true`.
 
 ## Testes
 
@@ -165,7 +164,7 @@ trocado por um modelo pior.
 |---|---|
 | **Não armazenar fotos** | A foto é lida só em memória (`cv2.imdecode`) e descartada ao fim da requisição: nada vai para o disco nem para o banco. Há um teste que confere isso. Uma foto pode conter rostos, lugares ou outros dados pessoais. |
 | **Anonimização** | Não há usuários, login nem dados pessoais no banco. A preferência de moedas fica no navegador (`localStorage`), e não no servidor. |
-| **Segredos e configuração** | Configurações ficam no `.env`, que não vai para o GitHub (`.env.example` mostra o formato). |
+| **Configurações fora do código** | As configurações ficam em variáveis de ambiente, e não no código. |
 | **Desserialização segura** | O `pickle` executa código ao carregar um arquivo. Por isso, a API carrega **só** o `modelo.pkl` do projeto, por um caminho fixo no código (nunca vindo de configuração ou de requisição). |
 | **Validação de entrada** | Os schemas Pydantic validam todas as entradas (ex.: preço > 0, quantidade de 1 a 99, código de moeda com 3 letras). O tipo da foto é conferido pela **assinatura** do arquivo (os primeiros bytes), e não pelo nome. Arquivos acima de 5 MB são recusados antes de serem lidos. |
 | **SQL Injection** | Todas as consultas usam parâmetros (`?`), nunca valores colados no texto do SQL. |
@@ -194,3 +193,7 @@ Fora do escopo do MVP (apenas citados): HTTPS no celular, Docker, GraphQL e outr
 2. Baixar o `modelo.pkl` exportado e copiá-lo para `backend/ml_model/`.
 3. Conferir se a versão do scikit-learn do Colab é a mesma do `requirements.txt`.
 4. Rodar `pytest tests/test_modelo.py`: o novo modelo só deve ser usado se passar nos limites.
+
+## Ferramentas utilizadas
+
+Desenvolvido com o auxílio do Claude Code (Anthropic), usado como ferramenta de apoio à programação.
