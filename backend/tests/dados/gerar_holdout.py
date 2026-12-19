@@ -5,7 +5,7 @@ aula), inclusive a parte de teste. Então, para medir o desempenho de verdade,
 o PyTest precisa de dígitos de fontes que NÃO estão no TMNIST.
 
 Fontes usadas: fontes do Windows (Arial, Calibri, Times New Roman...). O TMNIST
-usa só fontes do Google Fonts, e conferimos que estas ficam de fora dele.
+usa só fontes do Google Fonts.
 
 Cada dígito passa pela MESMA função do app (preparar_digito), então fica no
 mesmo formato que o modelo recebe na leitura de uma foto.

@@ -7,7 +7,7 @@ class CotacaoQuery(BaseModel):
 
     Os dois são obrigatórios (o "..." no Field significa "obrigatório").
     A validação do formato (3 letras) fica no services/cambio.py,
-    num lugar só, para valer também quando o serviço for usado por outra rota.
+    num lugar só, para quando o serviço for usado por outra rota.
     """
 
     # Em parâmetros de URL, o OpenAPI usa "example" (singular), não "examples":

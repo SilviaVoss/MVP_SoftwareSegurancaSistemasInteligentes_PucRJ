@@ -23,19 +23,18 @@ def cotacao(query: CotacaoQuery):
     Frankfurter. Se ela estiver fora do ar, devolve a última cotação salva
     com "desatualizada": true.
     """
-    # query: o flask-openapi3 lê ?de=...&para=... da URL, valida com o
-    # CotacaoQuery e entrega pronto (query.de, query.para).
+
     try:
-        # current_app: o app que está atendendo esta requisição.
-        # De lá pegamos o caminho do banco guardado no create_app().
         resultado = obter_cotacao(current_app.config["CAMINHO_BANCO"],
                                   query.de, query.para)
     except MoedaInvalida as erro:
-        # 400 Bad Request: o problema está no que o cliente enviou
+        # 400 Bad Request: o front-end enviou um código de moeda inválido.
         return {"erro": str(erro)}, 400
     except CotacaoIndisponivel as erro:
-        # 503 Service Unavailable: o problema é um serviço externo
+        # 503 Service Unavailable: a API Frankfurter não respondeu, e o banco
+        # não tem nenhuma cotação salva desse par de moedas para usar no lugar.
         return {"erro": str(erro)}, 503
 
-    # Passa pelo schema de resposta: garante que só saem os campos combinados
+    # A classe CotacaoResposta confere os 5 campos combinados com o front-end
+    # (de, para, taxa, data, desatualizada) e descarta qualquer campo a mais.
     return CotacaoResposta(**resultado).model_dump(), 200

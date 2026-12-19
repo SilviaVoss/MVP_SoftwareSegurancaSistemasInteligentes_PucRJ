@@ -1,13 +1,4 @@
 """Ponto de entrada do back-end (API REST em Flask + documentação Swagger).
-
-O back-end é SÓ a API: o front-end (pasta frontend/) roda separado e chama
-esta API pelo endereço http://127.0.0.1:5000/api/...
-
-Como rodar (a partir da pasta backend/, com o venv ativado):
-    python app.py
-Depois abra no navegador:
-    http://127.0.0.1:5000                  -> redireciona para o Swagger
-    http://127.0.0.1:5000/openapi/swagger  -> documentação da API
 """
 import os
 

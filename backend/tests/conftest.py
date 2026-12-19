@@ -1,4 +1,4 @@
-"""Configurações compartilhadas pelos testes (o PyTest lê este arquivo sozinho).
+"""Configurações compartilhadas pelos testes.
 
 Fixtures = "peças prontas" que os testes pedem pelo nome no parâmetro.
 Ex.: def test_algo(cliente): ...  -> o PyTest cria o cliente e entrega ao teste.
@@ -30,8 +30,6 @@ TAXAS_FALSAS = {("MXN", "BRL"): 0.3, ("USD", "BRL"): 5.0, ("EUR", "BRL"): 6.0}
 @pytest.fixture(scope="session")
 def modelo():
     """O modelo.pkl, carregado UMA vez para todos os testes (scope="session").
-
-    Carregar leva ~2 s; em cada teste, a suíte ficaria lenta à toa.
     """
     return carregar_modelo()
 

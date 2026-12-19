@@ -7,7 +7,7 @@ Resposta: {"amount": 1.0, "base": "MXN", "date": "2026-12-04", "rates": {"BRL": 
 Duas funções principais:
 - buscar_cotacao(de, para): conversa SÓ com a API externa (não conhece o banco).
 - obter_cotacao(caminho_banco, de, para): usa o cache no banco e, se preciso,
-  chama buscar_cotacao. É esta que as rotas vão usar.
+  chama buscar_cotacao.
 """
 import os
 import re
@@ -31,8 +31,7 @@ FORMATO_MOEDA = re.compile(r"^[A-Z]{3}$")
 
 
 # ---------------------------------------------------------------------
-# Erros próprios do serviço.
-# Criar classes de erro permite que a rota trate cada caso de um jeito:
+# Erros próprios do serviço:
 #   MoedaInvalida         -> o front-end enviou uma moeda errada (rota responde 400)
 #   CotacaoIndisponivel   -> problema na API externa (rota responde 503)
 # ---------------------------------------------------------------------
@@ -60,7 +59,7 @@ def normalizar_moeda(codigo):
 def buscar_cotacao(de, para):
     """Busca quanto vale 1 unidade de `de` na moeda `para`.
 
-    Devolve um dicionário no formato do contrato da API:
+    Devolve um dicionário:
         {"de": "MXN", "para": "BRL", "taxa": 0.288, "data": "2026-12-04"}
     Lança MoedaInvalida ou CotacaoIndisponivel em caso de problema.
     """
@@ -107,12 +106,12 @@ def buscar_cotacao(de, para):
 
 
 def obter_cotacao(caminho_banco, de, para):
-    """Cotação com cache no banco. É a função que as rotas usam.
+    """Cotação com cache no banco.
 
     Ordem de tentativa:
-      1. Cotação de HOJE já salva no banco  -> usa (não chama a API).
-      2. Senão, chama a API Frankfurter     -> salva no banco e usa.
-      3. Se a API falhar, a cotação MAIS RECENTE salva -> usa, marcada
+      1. Cotação de HOJE já salva no banco  -> não chama a API.
+      2. Senão, chama a API Frankfurter     -> salva no banco.
+      3. Se a API falhar, usa a cotação MAIS RECENTE, marcada
          como desatualizada.
       4. Se a API falhar e não houver nada salvo -> CotacaoIndisponivel.
 
@@ -129,9 +128,9 @@ def obter_cotacao(caminho_banco, de, para):
     con = conectar(caminho_banco)
     try:
         # 1. Cache: existe cotação com a data de hoje?
-        # (Limitação aceita no MVP: no fim de semana/feriado a API devolve a
+        # (Limitação: no fim de semana/feriado a API devolve a
         #  cotação do último dia útil, então o cache "de hoje" não é encontrado
-        #  e a API é chamada a cada vez. Funciona, só não economiza chamadas.)
+        #  e a API é chamada a cada vez.)
         hoje = date.today().isoformat()
         salva = buscar_cotacao_salva(con, de, para, hoje)
         if salva:

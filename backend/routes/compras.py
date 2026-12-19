@@ -1,6 +1,6 @@
 """Rotas de compras (o carrinho).
 
-As rotas só cuidam do HTTP: recebem os dados já validados pelos schemas,
+Recebem os dados já validados pelos schemas,
 chamam o services/compras.py e traduzem os erros em códigos HTTP:
     MoedaInvalida        -> 400 Bad Request
     CompraNaoEncontrada  -> 404 Not Found
@@ -32,13 +32,11 @@ def _resposta(compra, status=200):
 
 
 # <int:compra_id>: o Flask só aceita números inteiros nesse pedaço da URL
-# (/api/compras/abc dá 404 direto, sem chegar ao nosso código).
 
 @bp.post("/compras",
          responses={201: CompraResposta, 400: ErroResposta, 503: ErroResposta})
 def criar_compra(body: CompraCriar):
     """Cria uma compra vazia para um par de moedas."""
-    # body: o JSON enviado, já validado pelo schema CompraCriar
     try:
         compra = servico.criar(_banco(), body.moeda_origem, body.moeda_destino)
     except MoedaInvalida as erro:

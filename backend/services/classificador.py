@@ -5,7 +5,7 @@ Pipeline completo de leitura (usado pela rota POST /api/leitura):
          -> modelo (SVC, 10 classes: 0 a 9) -> montagem do número
 
 O modelo é o SVC(C=10, kernel='rbf') treinado no notebook do Colab com o
-dataset TMNIST e exportado com pickle (como na Aula 3).
+dataset TMNIST e exportado com pickle.
 """
 import os
 from pickle import load
@@ -55,7 +55,7 @@ def montar_valor(digitos):
 
 
 def ler_preco(modelo, imagem_bytes):
-    """Da foto ao preço: segmenta, classifica cada dígito e monta o valor.
+    """Da foto à leitura do preço: segmenta, classifica cada dígito e monta o valor.
 
     Lança segmentacao.ImagemIlegivel se não achar um preço na foto.
     """

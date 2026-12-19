@@ -1,9 +1,3 @@
-"""Schemas (formatos de dados) da rota de saúde da API.
-
-Um schema é uma classe Pydantic que descreve o formato de um JSON:
-quais campos existem, de que tipo são e um exemplo.
-O flask-openapi3 lê essas classes e monta a documentação do Swagger sozinho.
-"""
 from pydantic import BaseModel, Field
 
 

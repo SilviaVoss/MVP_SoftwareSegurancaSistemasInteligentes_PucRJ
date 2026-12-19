@@ -28,13 +28,13 @@ class ItemNaoEncontrado(Exception):
 
 
 # ---------------------------------------------------------------------
-# Funções auxiliares (o "_" no início do nome indica: uso interno deste arquivo)
+# Funções auxiliares (o "_" no início do nome indica uso interno deste arquivo)
 # ---------------------------------------------------------------------
 
 def _atualizar_cotacao(caminho_banco, compra):
     """Garante a cotação do dia no cache antes de calcular os totais.
 
-    Se a API estiver fora do ar, segue em frente: os totais usam a última
+    Se a API estiver fora do ar, usa a última
     cotação salva (ou ficam None, se nunca houve nenhuma).
     """
     try:
