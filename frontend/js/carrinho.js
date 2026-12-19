@@ -2,7 +2,8 @@
    carrinho.js — Desenha a compra na tela (bloco 3, "Sua compra")
 
    Recebe a compra no formato que a API devolve e atualiza a lista de itens
-   e os totais. Não chama a API: só mostra. Quem chama a API é o app.js.
+   e os totais. Este arquivo não chama a API: só mostra. O arquivo app.js
+   chama a API e depois entrega a compra para este arquivo desenhar.
 
    Formato da compra (contrato da API):
      {id, moeda_origem, moeda_destino, total_origem, total_destino,
@@ -66,7 +67,8 @@ function criarLinhaItem(item, compra, aoRemover) {
   botao.type = "button";
   // aria-label: o que leitores de tela falam (só "×" não diz nada)
   botao.setAttribute("aria-label", `Remover ${item.descricao || "produto"}`);
-  // Ao clicar, avisa o app.js QUAL item remover (ele é quem chama a API)
+  // Ao clicar, este arquivo avisa o app.js QUAL item remover;
+  // o app.js chama a API para remover o item
   botao.addEventListener("click", () => aoRemover(item.id));
 
   linha.append(info, valor, botao);

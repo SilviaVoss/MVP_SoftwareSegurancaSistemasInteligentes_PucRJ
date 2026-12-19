@@ -52,7 +52,8 @@ function mostrarAviso(mensagem, ehErro = false) {
 }
 
 /* localStorage: uma "gaveta" do navegador que guarda textos entre visitas.
-   Fica no computador do usuário (o servidor não sabe de quem é cada compra).
+   Fica no computador do usuário. A API não tem login, então o servidor não
+   sabe a qual usuário cada compra pertence: o navegador é que guarda o id.
    try/catch: em janela anônima ou com bloqueio, ele pode dar erro; a página
    continua funcionando, só não lembra das escolhas. */
 function guardar(chave, valor) {

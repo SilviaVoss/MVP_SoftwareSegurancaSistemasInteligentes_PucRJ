@@ -33,7 +33,7 @@ FORMATO_MOEDA = re.compile(r"^[A-Z]{3}$")
 # ---------------------------------------------------------------------
 # Erros próprios do serviço.
 # Criar classes de erro permite que a rota trate cada caso de um jeito:
-#   MoedaInvalida         -> culpa de quem chamou   (rota responde 400)
+#   MoedaInvalida         -> o front-end enviou uma moeda errada (rota responde 400)
 #   CotacaoIndisponivel   -> problema na API externa (rota responde 503)
 # ---------------------------------------------------------------------
 class MoedaInvalida(Exception):

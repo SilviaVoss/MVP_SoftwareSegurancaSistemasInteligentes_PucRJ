@@ -432,7 +432,8 @@ select:focus-visible {
   }
 }
 
-/* Respeita quem pediu menos animação nas configurações do sistema */
+/* Se o usuário ativou "reduzir animações" nas configurações do Windows ou do
+   celular, o navegador avisa a página, e as animações são desligadas */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
