@@ -9,7 +9,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Banco SQLite local (é recriado a partir do schema.sql)
+# Arquivos criados pelo app ao rodar, como o banco SQLite local
+# (o banco é recriado a partir do backend/db/tabelas.sql)
+backend/instance/
 *.db
 
 # Checkpoints do Jupyter

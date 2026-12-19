@@ -65,7 +65,8 @@ Dentro de `backend/`:
 | `routes/` | Rotas da API, um arquivo por grupo: `leitura`, `cambio`, `compras` |
 | `schemas/` | Formato e validação das entradas e saídas (Pydantic) |
 | `services/` | Regras de negócio: `segmentacao`, `classificador`, `cambio`, `compras` |
-| `db/` + `database/schema.sql` | Conexão e consultas SQL (SQL puro): o banco só armazena e consulta; as contas ficam em `services/` |
+| `db/` | Código do banco (conexão e consultas SQL puro) e `tabelas.sql`, que cria as tabelas. O banco só armazena e consulta; as contas ficam em `services/` |
+| `instance/` | Arquivo com os dados (`conversor.db`), criado quando o app roda; não vai para o GitHub |
 | `ml_model/` | `modelo.pkl` |
 | `data/` | Dataset TMNIST e exemplos (`data/exemplos/`: fotos reais de etiquetas) |
 | `tests/` | Testes PyTest e dados não vistos (`tests/dados/`) |

@@ -1,14 +1,21 @@
-"""Consultas SQL do projeto (SQL puro, sem ORM).
+"""Consultas ao banco de dados do projeto.
 
-O banco serve só para ARMAZENAR e CONSULTAR os dados. As contas (subtotais,
-totais e conversão de moeda) ficam no Python, em services/compras.py.
+Este arquivo reúne todos os comandos SQL do projeto.
 
-Cada função recebe uma conexão aberta (`con`, criada com db.conexao.conectar)
-e quem chama decide quando abrir e fechar. Assim várias consultas podem
-usar a mesma conexão.
+O banco de dados apenas guarda e devolve os dados. Ele não faz contas.
+Os subtotais, os totais e a conversão de moeda são calculados pelo Python,
+no arquivo services/compras.py.
 
-Os valores entram SEMPRE com "?" (parâmetros), nunca colados no texto do SQL.
-O sqlite3 trata os valores com segurança: isso impede SQL Injection.
+Todas as funções deste arquivo recebem uma conexão já aberta, no parâmetro
+`con`. A função chama a consulta, usando
+conectar() do arquivo db/conexao.py. Essa mesma função também fecha a conexão
+no final. Assim, uma função pode fazer várias consultas seguidas usando uma
+única conexão.
+
+SEGURANÇA: Os valores enviados ao banco (preços, ids, moedas) sempre entram no SQL pelo
+sinal "?", e nunca são colados direto no texto do comando. O sqlite3 coloca
+cada valor no lugar do "?" de forma segura. Isso impede o ataque chamado
+SQL Injection, em que alguém digita um comando SQL no lugar de um valor.
 """
 
 
@@ -20,11 +27,9 @@ def buscar_cotacao_salva(con, de, para, data=None):
     """Procura uma cotação salva do par de moedas `de` -> `para`.
 
     - Com `data` ('AAAA-MM-DD'): só a cotação daquele dia.
-    - Sem `data`: a cotação MAIS RECENTE que existir (usada quando a API cai).
+    - Sem `data`: a cotação MAIS RECENTE que existir.
     Devolve um dicionário {"de", "para", "taxa", "data"} ou None se não achar.
     """
-    # "AS de": renomeia a coluna no resultado (origem -> de),
-    # para devolver no mesmo formato do contrato da API.
     sql = """
         SELECT origem AS de, destino AS para, taxa, data
         FROM cotacoes
@@ -55,7 +60,7 @@ def salvar_cotacao(con, cotacao):
     {"de": "MXN", "para": "BRL", "taxa": 0.288, "data": "2026-12-04"}.
     """
     # INSERT OR IGNORE: se já existir uma cotação do mesmo par na mesma data
-    # (a regra UNIQUE do schema.sql), o SQLite ignora em vez de dar erro.
+    # (a regra UNIQUE do arquivo db/tabelas.sql), o SQLite ignora em vez de dar erro.
     # Acontece, por exemplo, no fim de semana: a API devolve de novo a de sexta.
     con.execute(
         """
@@ -108,8 +113,7 @@ def adicionar_item(con, compra_id, descricao, preco, quantidade):
 def remover_item(con, compra_id, item_id):
     """Remove um item. Devolve True se removeu, False se não achou.
 
-    O WHERE confere o item E a compra: assim não dá para apagar, pela
-    compra 1, um item que pertence à compra 2.
+    O WHERE confere o item E a compra.
     """
     cursor = con.execute(
         "DELETE FROM itens WHERE id = ? AND compra_id = ?",

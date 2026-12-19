@@ -77,10 +77,10 @@ def erro_de_validacao(erro):
 def caminho_banco_padrao():
     """Caminho do banco definido no .env (DATABASE_PATH), ou o padrão.
 
-    Um caminho relativo (ex.: database/conversor.db) é considerado a partir
+    Um caminho relativo (ex.: instance/conversor.db) é considerado a partir
     da pasta backend/, não da pasta onde o terminal está aberto.
     """
-    caminho = os.getenv("DATABASE_PATH", "database/conversor.db")
+    caminho = os.getenv("DATABASE_PATH", "instance/conversor.db")
     return os.path.join(PASTA_BACKEND, caminho)
 
 
@@ -92,7 +92,7 @@ def create_app(caminho_banco=None):
     novinho, sem um teste afetar o outro.
 
     caminho_banco: opcional. Os testes passam um banco temporário;
-    sem ele, o app usa o banco do .env (ou database/conversor.db).
+    sem ele, o app usa o banco do .env (ou instance/conversor.db).
     """
     # OpenAPI é um Flask "turbinado": funciona igual ao Flask, mas também
     # gera a documentação OpenAPI e a tela do Swagger a partir das rotas.

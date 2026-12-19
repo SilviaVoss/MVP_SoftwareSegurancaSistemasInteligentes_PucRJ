@@ -6,8 +6,8 @@
 
 
 -- ---------------------------------------------------------------------
--- COMPRAS: uma "sessão de compras" do viajante.
--- Guarda o par de moedas: em que moeda estão os preços (origem)
+-- "sessão de compras" do viajante.
+-- Guarda o par de moedas para a conversão: em que moeda estão os preços (origem)
 -- e para qual moeda queremos converter (destino).
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS compras (
@@ -23,9 +23,9 @@ CREATE TABLE IF NOT EXISTS compras (
 
 
 -- ---------------------------------------------------------------------
--- ITENS: os produtos de cada compra.
+-- Produtos de cada compra.
 -- O preço fica SEMPRE na moeda de origem da compra; o valor convertido
--- não é guardado: é calculado na consulta, com a cotação mais recente.
+-- não é guardado, é calculado na consulta, com a cotação mais recente.
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS itens (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS itens (
 
 
 -- ---------------------------------------------------------------------
--- COTACOES: cache das taxas de câmbio vindas da API Frankfurter.
+-- Cache das taxas de câmbio vindas da API Frankfurter.
 -- A Frankfurter só muda a taxa 1x por dia útil, então guardamos a do dia
 -- e evitamos chamar a API a cada item. Se a API cair, usamos a última salva.
 -- ---------------------------------------------------------------------
