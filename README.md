@@ -6,7 +6,7 @@ Inclui um carrinho de compras com o total convertido.
 
 
 - **Notebook (Colab):** [abrir no Google Colab](https://colab.research.google.com/drive/1PaKaIujdTUsQvz1KqiKxZjOhp6yV_byr?usp=sharing)
-- **Vídeo de apresentação:** [_(link a incluir)_](https://www.youtube.com/watch?v=oyF3N5eEPQU)
+- **Vídeo de apresentação:** [assistir no YouTube](https://www.youtube.com/watch?v=oyF3N5eEPQU)
 
 ---
 
