@@ -1,0 +1,9 @@
+<!-- Ícone da aba do navegador: quadrado azul arredondado com o símbolo do Cifra -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1d4ed8"/>
+  <!-- Mesmo desenho do logo, reduzido (scale) e centralizado (translate) dentro do quadrado -->
+  <g transform="translate(10 10) scale(0.6875)">
+    <path d="M46.1 17.9 A20 20 0 1 0 46.1 46.1" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <line x1="32" y1="5" x2="32" y2="59" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

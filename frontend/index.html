@@ -5,13 +5,17 @@
   <!-- Faz a página usar a largura real do celular (essencial para ser responsiva) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cifra — conversor de preços</title>
+  <!-- Ícone que aparece na aba do navegador -->
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
 
   <!-- ===================== CABEÇALHO: escolha das moedas ===================== -->
   <header class="cabecalho">
-    <h1 class="cabecalho__titulo">Cifra</h1>
+    <!-- O símbolo é o "C" da palavra: imagem + "ifra" formam "Cifra".
+         aria-label faz o leitor de tela ler "Cifra" inteiro, e não "ifra". -->
+    <h1 class="cabecalho__titulo" aria-label="Cifra"><img src="img/logo-letra-branco.svg" alt="" class="cabecalho__logo" aria-hidden="true"><span aria-hidden="true">ifra</span></h1>
 
     <div class="moedas">
       <label class="moedas__campo">

@@ -1,14 +1,12 @@
 # Cifra — conversor de preços por foto (MVP)
 
- O **para viajantes: o usuário fotografa a etiqueta de preço, o sistema
+O **Cifra** é uma ferramenta para viajantes: o usuário fotografa a etiqueta de preço, o sistema
 reconhece o valor com um modelo de machine learning e converte para outra moeda.
 Inclui um carrinho de compras com o total convertido.
 
-> MVP da pós-graduação em Engenharia de Software — PUC-Rio,
-> disciplina de Engenharia de Sistemas de Software Inteligentes.
 
-- **Notebook (Colab):** _(link a incluir)_
-- **Vídeo de apresentação:** _(link a incluir)_
+- **Notebook (Colab):** [abrir no Google Colab](https://colab.research.google.com/drive/1PaKaIujdTUsQvz1KqiKxZjOhp6yV_byr?usp=sharing)
+- **Vídeo de apresentação:** [_(link a incluir)_](https://www.youtube.com/watch?v=oyF3N5eEPQU)
 
 ---
 
@@ -109,9 +107,6 @@ Não é preciso instalar nada. Na primeira vez, o navegador pede permissão para
 
 ## API
 
-Todas as rotas ficam sob `/api` e respondem em JSON. Erros vêm como
-`{"erro": "mensagem em português"}`.
-
 | Método | Rota | O que faz |
 |---|---|---|
 | POST | `/api/leitura` | Recebe a foto (campo `imagem`, JPG/PNG, até 5 MB) e devolve `{"valor": 12.99, "texto": "12,99", "digitos": ["1","2","9","9"]}` |
@@ -152,8 +147,6 @@ trocado por um modelo pior.
   preço um único dígito errado já dá um valor errado.
 - **Prova de que o teste protege:** um modelo fraco (KNN treinado com 100 amostras)
   teria acurácia 0,881 e seria barrado.
-- **Ressalva:** as fontes do Windows são mais "comportadas" que muitas do TMNIST,
-  então o resultado 1,00 não garante 100% de acerto em fotos reais.
 
 **Rotas** (`tests/test_rotas.py`): o contrato da API, com sucesso e erros
 (400, 404, 405, 413, 422, 503), incluindo leitura de 3 fotos reais de etiquetas.
@@ -189,11 +182,13 @@ Fora do escopo do MVP (apenas citados): HTTPS no celular, Docker, GraphQL e outr
 
 ## Como regenerar o modelo
 
-1. Executar o [notebook no Colab](#) (ele lê o dataset pela URL do GitHub).
+1. Executar o [notebook no Colab](https://colab.research.google.com/drive/1PaKaIujdTUsQvz1KqiKxZjOhp6yV_byr?usp=sharing) (ele lê o dataset pela URL do GitHub).
 2. Baixar o `modelo.pkl` exportado e copiá-lo para `backend/ml_model/`.
 3. Conferir se a versão do scikit-learn do Colab é a mesma do `requirements.txt`.
 4. Rodar `pytest tests/test_modelo.py`: o novo modelo só deve ser usado se passar nos limites.
 
-## Ferramentas utilizadas
+## Desenvolvimento
 
-Desenvolvido com o auxílio do Claude Code (Anthropic), usado como ferramenta de apoio à programação.
+Sílvia Maria Voss Rodrigues
+
+MVP da disciplina Engenharia de Sistemas de Software Inteligentes · Pós-graduação em Engenharia de Software · PUC-Rio · 2026 

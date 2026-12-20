@@ -62,8 +62,21 @@ button, input, select {
 }
 
 .cabecalho__titulo {
-  font-size: 1.25rem;
+  font-size: 1.625rem;       /* 26px */
+  font-weight: 600;          /* seminegrito: equilibra com o traço do logo */
+  letter-spacing: -0.01em;
   margin-bottom: 0.75rem;
+  white-space: nowrap;       /* "C" e "ifra" nunca se separam em duas linhas */
+}
+
+/* O logo funciona como a letra C da palavra.
+   Medidas em "em" (relativas ao tamanho da fonte do título): se a fonte
+   mudar de tamanho, o símbolo acompanha sozinho. */
+.cabecalho__logo {
+  height: 0.9em;             /* o arco fica da altura de uma letra maiúscula */
+  width: auto;
+  vertical-align: -0.09em;   /* desce um pouco para o arco "pisar" na linha do texto */
+  margin-right: 0.03em;      /* respiro mínimo, como o espaço entre duas letras */
 }
 
 /* Grid de 3 colunas: [moeda origem] [botão ⇄] [moeda destino] */
